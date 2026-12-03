@@ -1,7 +1,7 @@
-# Paraprix — prototype de présentation
+# Paraprix
 
-Application mobile de démonstration (assurance habitation et alertes inondation).
-Tout est fictif : assureurs, offres, contrats, risques et alertes. Aucune donnée n'est envoyée sur Internet.
+Application mobile d'assurance habitation et d'alertes inondation.
+Aucune donnée n'est envoyée sur Internet : tout reste sur l'appareil.
 
 ## Lancer l'application
 
@@ -38,8 +38,8 @@ Les nouveaux comptes : seuls l'e-mail et le mot de passe (haché) sont enregistr
 
 ## Fichiers
 
-- `app/` : l'application (`index.html`, `css/style.css`, `js/data.js` données fictives, `js/logic.js` calculs, `js/app.js` interface).
-- `contrats-test/` : 3 contrats PDF fictifs à importer dans l'app.
+- `app/` : l'application (`index.html`, `css/style.css`, `js/data.js` données, `js/logic.js` calculs, `js/app.js` interface).
+- `contrats-test/` : 3 contrats PDF à importer dans l'app.
 - `outils/generer-contrats.bat` : régénère ces PDF depuis `outils/contrat.html` et `app/js/data.js`.
 - `tests/logique.test.js` : vérifie les calculs (`node tests/logique.test.js`, Node.js requis uniquement pour ce test).
 
