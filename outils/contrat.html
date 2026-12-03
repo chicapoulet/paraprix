@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Conditions particulières</title>
+<!-- Modèle des contrats de test : outils/generer-contrats.bat l'imprime en PDF (contrat.html#0, #1, #2). -->
+<style>
+  @page { size: A4; margin: 13mm 15mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1B2533; font-size: 10pt; line-height: 1.4; margin: 0; }
+  header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid var(--c); padding-bottom: 10px; margin-bottom: 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .badge { width: 46px; height: 46px; border-radius: 12px; background: var(--c); color: #fff; font-size: 22pt; font-weight: 700; display: grid; place-items: center; }
+  .brand strong { font-size: 16pt; display: block; }
+  .ref { text-align: right; font-size: 9.5pt; color: #5A6779; }
+  h1 { font-size: 17pt; margin: 0 0 4px; }
+  h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: .06em; color: var(--c); margin: 14px 0 6px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; }
+  .grid div span { display: block; font-size: 8.5pt; color: #5A6779; text-transform: uppercase; letter-spacing: .04em; }
+  table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #DDE3EA; }
+  th { background: #F2F5F8; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .04em; color: #5A6779; }
+  td.ok { color: #13804A; font-weight: 600; } td.no { color: #C0392B; font-weight: 600; }
+  .prix { display: flex; gap: 24px; background: #F2F5F8; border-radius: 10px; padding: 12px 16px; }
+  .prix strong { font-size: 15pt; display: block; }
+  ol { padding-left: 18px; margin: 0; } li { margin-bottom: 6px; }
+  footer { break-inside: avoid; margin-top: 18px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 9pt; color: #5A6779; }
+  .sign { border: 1px dashed #AAB4C0; border-radius: 8px; padding: 10px 14px; width: 220px; text-align: center; }
+</style>
+</head>
+<body>
+<script src="../app/js/data.js"></script>
+<script src="../app/js/logic.js"></script>
+<script>
+  const c = CONTRATS_TEST[Number(location.hash.slice(1)) || 0];
+  const ins = findInsurer(c.insurer), tier = findTier(c.tier);
+  const g = { ...tier.garanties, ...(ins.perks?.[tier.id] || {}) };
+  const yn = (ok, yes, no) => `<td class="${ok ? 'ok' : 'no'}">${ok ? yes : no}</td>`;
+  document.documentElement.style.setProperty('--c', ins.color);
+  document.title = `Contrat ${ins.name} ${tier.label} - ${c.titulaire}`;
+  document.body.insertAdjacentHTML('beforeend', `
+  <header>
+    <div class="brand"><div class="badge">${ins.name[0]}</div><div><strong>${ins.name}</strong>Assurance habitation</div></div>
+    <div class="ref">Contrat n° <b>${c.numero}</b><br>Date d'effet : ${c.depuis}<br>Échéance annuelle : ${c.depuis.slice(0, 5)}</div>
+  </header>
+  <h1>Multirisque Habitation — Formule ${tier.label}</h1>
+  <div>Conditions particulières</div>
+
+  <h2>Souscripteur et logement assuré</h2>
+  <div class="grid">
+    <div><span>Souscripteur</span>${c.titulaire}</div>
+    <div><span>Adresse du risque</span>${c.adresse}</div>
+    <div><span>Logement</span>${c.logement}</div>
+    <div><span>Usage</span>Résidence principale</div>
+  </div>
+
+  <h2>Garanties souscrites — événements naturels</h2>
+  <table>
+    <tr><th>Garantie</th><th>Statut</th><th>Plafond / précision</th></tr>
+    <tr><td>Catastrophes naturelles (arrêté interministériel)</td>${yn(true, 'Incluse', '')}<td>Franchise légale de 380 €</td></tr>
+    <tr><td>Inondation hors arrêté de catastrophe naturelle</td>${yn(g.horsCatnat, 'Incluse', 'Exclue')}<td>${g.horsCatnat ? 'Franchise 300 €' : '—'}</td></tr>
+    <tr><td>Frais de relogement</td>${yn(g.relogement > 0, 'Inclus', 'Exclus')}<td>${g.relogement ? `${g.relogement} mois maximum` : '—'}</td></tr>
+    <tr><td>Biens mobiliers</td>${yn(true, 'Inclus', '')}<td>${eur(g.mobilier, 0)} maximum</td></tr>
+    <tr><td>Indemnisation en valeur à neuf</td>${yn(g.neuf, 'Incluse', 'Exclue')}<td>${g.neuf ? 'Biens de moins de 5 ans' : 'Vétusté déduite'}</td></tr>
+    <tr><td>Caves, sous-sols, garages et leur contenu</td>${yn(g.sousSol, 'Inclus', 'Exclus')}<td>—</td></tr>
+    <tr><td>Frais de pompage, déblaiement et nettoyage</td>${yn(g.pompage, 'Inclus', 'Exclus')}<td>${g.pompage ? 'Sur justificatifs' : '—'}</td></tr>
+    <tr><td>Assistance d'urgence</td>${yn(g.assistance, '24 h/24, 7 j/7', 'Heures ouvrées')}<td>Du lundi au ${g.assistance ? 'dimanche' : 'vendredi, 9 h – 18 h'}</td></tr>
+  </table>
+
+  <h2>Cotisation</h2>
+  <div class="prix"><div>Mensuelle<strong>${eur(c.prix)}</strong></div><div>Annuelle<strong>${eur(c.prix * 12)}</strong></div><div>Prélèvement<strong>le 5 du mois</strong></div></div>
+
+  <h2>En cas de sinistre</h2>
+  <ol>
+    <li>Déclarez le sinistre au plus tard 30 jours après la publication de l'arrêté de catastrophe naturelle au Journal officiel${g.horsCatnat ? ', ou dans les 5 jours ouvrés en l\'absence d\'arrêté' : ''}.</li>
+    <li>Joignez photos, factures et liste des biens endommagés. Conservez les biens jusqu'au passage de l'expert.</li>
+    <li>${g.horsCatnat ? 'Les dommages causés par une inondation sont garantis même en l\'absence d\'arrêté de catastrophe naturelle.' : 'Les dommages causés par une inondation ne sont garantis que si un arrêté de catastrophe naturelle est publié pour la commune du risque.'}</li>
+  </ol>
+
+  <footer>
+    <div>Document contractuel à conserver avec vos conditions générales.<br>${ins.name} — Service clients</div>
+    <div class="sign">Signé électroniquement le ${c.depuis}<br><b>${c.titulaire}</b></div>
+  </footer>`);
+</script>
+</body>
+</html>
