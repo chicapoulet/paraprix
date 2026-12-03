@@ -34,7 +34,8 @@ h1:focus, h2:focus { outline: none; }
   box-shadow: 0 0 0 11px #05080D, 0 0 0 12px #2A323D, 0 40px 90px rgba(0, 0, 0, .55);
   user-select: none;
 }
-@media (max-width: 520px) {
+/* Sur un vrai téléphone (écran tactile, app installée ou fenêtre étroite), l'app remplit l'écran ; le cadre ne sert que sur ordinateur. */
+@media (max-width: 520px), (pointer: coarse), (display-mode: standalone) {
   body { display: block; background: var(--bg); }
   .phone { width: 100%; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none; }
 }
