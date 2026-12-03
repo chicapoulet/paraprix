@@ -545,7 +545,7 @@ const ACTIONS = {
     toast("Test lancé : l'alerte arrive dans 5 secondes");
     reg?.active.postMessage({
       type: 'alerte', delay: ALERT_DELAY, title: 'Alerte inondation · vigilance rouge',
-      options: { body: `${crueText()} à ${S.profile.ville}. Mettez-vous en sécurité et consultez vos garanties.`, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'paraprix-alerte', renotify: true, requireInteraction: true, vibrate: [300, 120, 300] },
+      options: { body: `${crueText()} à ${S.profile.ville}. Mettez-vous en sécurité et consultez vos garanties.`, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', tag: 'paraprix-alerte', renotify: true, requireInteraction: true, vibrate: [300, 120, 300] },
     });
     await wait(ALERT_DELAY);
     S.alertPending = false;
@@ -693,6 +693,18 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.back) go(t.dataset.back, 'back');
   else if (t.dataset.tab) switchTab(t.dataset.tab);
   else ACTIONS[t.dataset.action]?.(t);
+  armBack();
+});
+// Bouton retour du téléphone : une entrée d'historique, posée pendant un clic pour que le navigateur la respecte.
+let backArmed = false;
+function armBack() { if (!backArmed) { history.pushState(null, ''); backArmed = true; } }
+addEventListener('popstate', async () => {
+  backArmed = false;
+  const back = $('[data-back]', current);
+  if (await closeSheet() || await ACTIONS.closeAlert()) armBack();
+  else if (back) { back.click(); armBack(); }
+  else if (S.screen === 'main' && S.tab !== 'home') { switchTab('home'); armBack(); }
+  // sinon rien à fermer : le prochain retour quitte l'app
 });
 document.addEventListener('change', (e) => { const a = e.target.dataset?.change; if (a) ACTIONS[a](e.target); });
 document.addEventListener('submit', (e) => { e.preventDefault(); FORMS[e.target.dataset.form]?.(e.target); });
